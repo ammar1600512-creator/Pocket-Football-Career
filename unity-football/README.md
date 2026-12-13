@@ -23,9 +23,10 @@ If the editor reports that the legacy `Input` API is disabled, set **Active Inpu
 - One local, single-player match against CPU-controlled players
 - Twenty-two players, simple formations, AI positioning and pressure
 - Ball possession, passing, through balls, shooting, goalkeeper saves, tackles, goals, score, stamina, clock, pause, and replay
-- Runtime-generated 3D pitch, goals, lighting, simplified stands, player models, and touch HUD
+- Runtime-generated 3D pitch, goal areas, floodlights, tiered stands, canopy roof, crowd seating, LED boards, and stadium scoreboards
+- Stylized player faces with varied skin and hair colors, brows, eyes, noses, mouths, shirt numbers, kit trim, and simple running motion
 
-This is a playable foundation, not a finished commercial football game. The player models, stadium, and animations are procedural placeholders; a realistic licensed-quality 3D game needs authored models, motion-captured animation, audio, substantial device profiling, and a Unity editor/device QA pass. Career mode, transfers, leagues, club customization, substitutions, and cinematic replays are not part of this first match build.
+This is a playable foundation, not a finished commercial football game. Faces, player models, and stadium details are stylized and procedural rather than photorealistic; a production game needs authored rigged models, motion-captured animation, audio, device profiling, and a Unity editor/device QA pass. Career mode, transfers, leagues, club customization, substitutions, and cinematic replays are not part of this match build.
 
 ## Project status
 

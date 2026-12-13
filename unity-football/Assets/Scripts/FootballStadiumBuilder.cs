@@ -67,36 +67,135 @@ public class FootballStadiumBuilder
 
     private void CreateStands()
     {
-        var stand = MakeMaterial(new Color(0.07f, 0.12f, 0.11f));
-        var seatA = MakeMaterial(new Color(0.73f, 0.78f, 0.66f));
-        var seatB = MakeMaterial(new Color(0.74f, 0.24f, 0.16f));
-        CreateCube("North grandstand", new Vector3(0f, 5.6f, 40f), new Vector3(112f, 11f, 12f), stand, false);
-        CreateCube("South grandstand", new Vector3(0f, 5.6f, -40f), new Vector3(112f, 11f, 12f), stand, false);
-        CreateCube("West stand", new Vector3(-59f, 5.6f, 0f), new Vector3(11f, 11f, 68f), stand, false);
-        CreateCube("East stand", new Vector3(59f, 5.6f, 0f), new Vector3(11f, 11f, 68f), stand, false);
-
-        for (var row = 0; row < 5; row++)
+        var shell = MakeMaterial(new Color(0.055f, 0.09f, 0.085f));
+        var terrace = MakeMaterial(new Color(0.15f, 0.22f, 0.18f));
+        var canopy = MakeMaterial(new Color(0.10f, 0.15f, 0.14f));
+        var crowd = new[]
         {
-            for (var column = 0; column < 26; column++)
+            MakeMaterial(new Color(0.78f, 0.83f, 0.69f)),
+            MakeMaterial(new Color(0.20f, 0.43f, 0.26f)),
+            MakeMaterial(new Color(0.72f, 0.22f, 0.17f)),
+            MakeMaterial(new Color(0.88f, 0.64f, 0.22f)),
+            MakeMaterial(new Color(0.15f, 0.20f, 0.18f))
+        };
+
+        CreateCube("North grandstand shell", new Vector3(0f, 4.8f, 50.5f), new Vector3(116f, 9.6f, 7f), shell, false);
+        CreateCube("South grandstand shell", new Vector3(0f, 4.8f, -50.5f), new Vector3(116f, 9.6f, 7f), shell, false);
+        CreateCube("West grandstand shell", new Vector3(-66.5f, 4.8f, 0f), new Vector3(7f, 9.6f, 76f), shell, false);
+        CreateCube("East grandstand shell", new Vector3(66.5f, 4.8f, 0f), new Vector3(7f, 9.6f, 76f), shell, false);
+
+        for (var row = 0; row < 6; row++)
+        {
+            var rowZ = 35.5f + row * 1.55f;
+            var rowY = 1.45f + row * 1.12f;
+            foreach (var sign in new[] { -1f, 1f })
             {
-                var x = -49f + column * 3.9f;
-                var y = 1.4f + row * 1.55f;
-                var material = (row + column) % 6 == 0 ? seatB : seatA;
-                CreateCrowdSeat(new Vector3(x, y, 40f + (row % 2) * 0.5f), material);
-                CreateCrowdSeat(new Vector3(x, y, -40f - (row % 2) * 0.5f), material);
+                var z = rowZ * sign;
+                CreateCube("North-south terrace", new Vector3(0f, rowY + 0.35f, z + sign * 0.95f), new Vector3(114f, 0.85f, 1.9f), terrace, false);
+                for (var column = 0; column < 31; column++)
+                {
+                    var x = -48f + column * 3.2f;
+                    var paletteIndex = (row * 7 + column * 3 + (sign > 0 ? 1 : 0)) % crowd.Length;
+                    CreateCrowdSeat(new Vector3(x, rowY + 0.62f, z), crowd[paletteIndex]);
+                }
             }
         }
 
-        for (var row = 0; row < 5; row++)
+        for (var row = 0; row < 6; row++)
         {
-            for (var column = 0; column < 12; column++)
+            var rowX = 53.7f + row * 1.55f;
+            var rowY = 1.45f + row * 1.12f;
+            foreach (var sign in new[] { -1f, 1f })
             {
-                var z = -29f + column * 5.2f;
-                var y = 1.4f + row * 1.55f;
-                CreateCrowdSeat(new Vector3(-59f, y, z), (row + column) % 5 == 0 ? seatB : seatA);
-                CreateCrowdSeat(new Vector3(59f, y, z), (row + column) % 5 == 0 ? seatB : seatA);
+                var x = rowX * sign;
+                CreateCube("End stand terrace", new Vector3(x + sign * 0.95f, rowY + 0.35f, 0f), new Vector3(1.9f, 0.85f, 72f), terrace, false);
+                for (var column = 0; column < 15; column++)
+                {
+                    var z = -30f + column * 4.3f;
+                    var paletteIndex = (row * 5 + column * 2 + (sign > 0 ? 2 : 0)) % crowd.Length;
+                    CreateCrowdSeat(new Vector3(x, rowY + 0.62f, z), crowd[paletteIndex]);
+                }
             }
         }
+
+        CreateRoof(canopy, shell);
+        CreateStadiumScoreboards(shell);
+        CreateLedBoards();
+        CreateCube("North players tunnel", new Vector3(0f, 1.4f, 36.8f), new Vector3(5.8f, 2.8f, 2.6f), shell, false);
+        CreateCube("South players tunnel", new Vector3(0f, 1.4f, -36.8f), new Vector3(5.8f, 2.8f, 2.6f), shell, false);
+    }
+
+    private void CreateRoof(Material canopy, Material support)
+    {
+        foreach (var sign in new[] { -1f, 1f })
+        {
+            var z = sign * 46.8f;
+            CreateCube("Grandstand roof", new Vector3(0f, 15.4f, z), new Vector3(118f, 0.8f, 11f), canopy, false);
+            CreateBeam(new Vector3(-58f, 14.2f, z - sign * 4.5f), new Vector3(58f, 14.2f, z - sign * 4.5f), 0.48f, support);
+            for (var x = -52f; x <= 52f; x += 26f)
+            {
+                CreateBeam(new Vector3(x, 8.5f, sign * 35.5f), new Vector3(x, 15.2f, z), 0.42f, support);
+            }
+        }
+
+        foreach (var sign in new[] { -1f, 1f })
+        {
+            var x = sign * 63.5f;
+            CreateCube("End stand roof", new Vector3(x, 15.4f, 0f), new Vector3(11f, 0.8f, 82f), canopy, false);
+            CreateBeam(new Vector3(x - sign * 4.5f, 14.2f, -40f), new Vector3(x - sign * 4.5f, 14.2f, 40f), 0.48f, support);
+            for (var z = -30f; z <= 30f; z += 20f)
+            {
+                CreateBeam(new Vector3(sign * 53f, 8.5f, z), new Vector3(x, 15.2f, z), 0.42f, support);
+            }
+        }
+    }
+
+    private void CreateStadiumScoreboards(Material frame)
+    {
+        foreach (var sign in new[] { -1f, 1f })
+        {
+            var z = sign * 46f;
+            CreateCube("Stadium scoreboard", new Vector3(0f, 12.3f, z), new Vector3(20f, 4.5f, 0.7f), frame, false);
+            var label = new GameObject("Touchline Cup sign");
+            label.transform.position = new Vector3(0f, 12.35f, z - sign * 0.42f);
+            label.transform.rotation = Quaternion.Euler(0f, sign > 0f ? 180f : 0f, 0f);
+            var text = label.AddComponent<TextMesh>();
+            text.text = "TOUCHLINE CUP\\nNORTHSIDE  v  REDHAVEN";
+            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.fontSize = 42;
+            text.characterSize = 0.115f;
+            text.anchor = TextAnchor.MiddleCenter;
+            text.alignment = TextAlignment.Center;
+            text.color = new Color(0.85f, 0.95f, 0.68f);
+            text.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+    }
+
+    private void CreateLedBoards()
+    {
+        var green = MakeEmissiveMaterial(new Color(0.39f, 0.92f, 0.36f));
+        var warm = MakeEmissiveMaterial(new Color(0.98f, 0.67f, 0.20f));
+        var red = MakeEmissiveMaterial(new Color(0.94f, 0.25f, 0.20f));
+        var palette = new[] { green, warm, green, red };
+        for (var side = -1; side <= 1; side += 2)
+        {
+            for (var index = 0; index < 14; index++)
+            {
+                var x = -48f + index * 7.4f;
+                CreateCube("LED advertising board", new Vector3(x, 0.65f, side * 35f), new Vector3(7.0f, 1.1f, 0.34f), palette[index % palette.Length], false);
+            }
+        }
+    }
+
+    private void CreateBeam(Vector3 start, Vector3 end, float thickness, Material material)
+    {
+        var beam = CreateCube(
+            "Roof support beam",
+            (start + end) * 0.5f,
+            new Vector3(thickness, thickness, Vector3.Distance(start, end)),
+            material,
+            false);
+        beam.transform.rotation = Quaternion.LookRotation(end - start, Vector3.up);
     }
 
     private void CreateFloodlights()
@@ -167,9 +266,24 @@ public class FootballStadiumBuilder
         seat.name = "Crowd";
         seat.transform.position = position;
         seat.transform.localScale = new Vector3(0.42f, 0.48f, 0.38f);
-        seat.GetComponent<Renderer>().sharedMaterial = material;
+        var renderer = seat.GetComponent<Renderer>();
+        renderer.sharedMaterial = material;
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        renderer.receiveShadows = false;
         var collider = seat.GetComponent<Collider>();
         if (collider != null) Object.Destroy(collider);
+    }
+
+    private static Material MakeEmissiveMaterial(Color color)
+    {
+        var material = MakeMaterial(color);
+        if (material.HasProperty("_EmissionColor"))
+        {
+            material.SetColor("_EmissionColor", color * 1.7f);
+            material.EnableKeyword("_EMISSION");
+        }
+
+        return material;
     }
 
     private static Material MakeMaterial(Color color)
