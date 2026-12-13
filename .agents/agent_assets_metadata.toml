@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "xQZGDb2QAZLLykq_AX9X1"
+uri = "file://touchline-unity-source.zip"
+type = "unspecified"
+title = "Touchline Unity source"
+description = "Unity C# source files and setup instructions for the single-player 11-a-side match prototype."
+logical_id = "5be2bc52-b39d-4777-8318-edadb7708b5c"
+content_hash = "sha256:73f9f9b1be093e2d71160ffb25c8e4f2d17d4b50540d4d87aeedacb31410f45c"
+size = 16203
+mtime_ms = 1797174410609
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:83ece43d-2682-4788-a218-0bf60ec9a8d4/5be2bc52-b39d-4777-8318-edadb7708b5c/afbff5d2-deee-45f2-b7d5-89b0e128089c"
+storage_version_token = "1797174419172060"
+content_type = "application/octet-stream"
